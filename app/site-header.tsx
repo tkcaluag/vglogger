@@ -7,7 +7,12 @@ import HomeLink from "./home-link";
 export function SiteHeaderFallback() {
   return (
     <header className="catalog-shell topbar">
-      <HomeLink />
+      <div className="topbar-brand-actions">
+        <HomeLink />
+        <Link className="catalog-label profile-header-link" href="/lists">
+          Lists
+        </Link>
+      </div>
       <span className="catalog-label" aria-hidden="true" />
     </header>
   );
@@ -28,7 +33,12 @@ export default async function SiteHeader() {
 
   return (
     <header className="catalog-shell topbar">
-      <HomeLink />
+      <div className="topbar-brand-actions">
+        <HomeLink />
+        <Link className="catalog-label profile-header-link" href="/lists">
+          Lists
+        </Link>
+      </div>
       {user ? (
         <div className="auth-header-actions">
           <Link className="catalog-label profile-header-link" href={`/u/${encodeURIComponent(username)}`}>
@@ -39,7 +49,9 @@ export default async function SiteHeader() {
           </form>
         </div>
       ) : (
-        <Link className="catalog-label login-link" href="/login">Log in</Link>
+        <div className="auth-header-actions">
+          <Link className="catalog-label login-link" href="/login">Log in</Link>
+        </div>
       )}
     </header>
   );

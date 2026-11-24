@@ -2,17 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { queryIgdb } from "@/lib/igdb";
-import { getIgdbCoverImageUrl } from "@/lib/igdb-image";
+import { ensureGameCached } from "@/lib/ensure-game-cached";
 
 const LOG_STATUSES = ["played", "playing", "backlog", "wishlist", "dropped"] as const;
 const MAX_REVIEW_LENGTH = 5000;
-
-type GameForLog = {
-  id: number;
-  name: string;
-  cover?: { url?: string | null } | null;
-};
 
 function getStringField(formData: FormData, name: string): string | null {
   const value = formData.get(name);
@@ -89,31 +82,19 @@ export async function saveGameLog(
   }
 
   const igdbId = Number(gameId);
-  const games = await queryIgdb<GameForLog>(
-    "games",
-    `where id = ${igdbId}; fields id, name, cover.url; limit 1;`,
-  );
-  const game = games[0];
-  if (!game || game.id !== igdbId || !game.name) {
-    return { error: "This game could not be found in IGDB." };
-  }
-
-  const { error: gameError } = await supabase.from("games").upsert(
-    {
-      igdb_id: game.id,
-      name: game.name,
-      cover_url: getIgdbCoverImageUrl(game.cover?.url),
-    },
-    { onConflict: "igdb_id", ignoreDuplicates: true },
-  );
-  if (gameError) {
+  try {
+    await ensureGameCached(igdbId);
+  } catch (error) {
+    if (error instanceof Error && error.message === "This game could not be found in IGDB.") {
+      return { error: error.message };
+    }
     return { error: "Could not save your game log. Please try again." };
   }
 
   const { error: logError } = await supabase.from("logs").upsert(
     {
       user_id: user.id,
-      game_id: game.id,
+      game_id: igdbId,
       status,
       rating,
       review: review || null,

@@ -25,6 +25,13 @@ type ProfileLog = {
   games: LoggedGame | LoggedGame[] | null;
 };
 
+type ProfileList = {
+  id: string;
+  title: string;
+  description: string | null;
+  is_public: boolean;
+};
+
 const PROFILE_STATUSES = [
   { value: "all", label: "All" },
   { value: "played", label: "Played" },
@@ -92,15 +99,24 @@ async function ProfileDetails({
   if (!profileData) notFound();
 
   const profile = profileData as Profile;
-  const { data: logData, error: logsError } = await supabase
-    .from("logs")
-    .select("created_at, status, rating, games(igdb_id, name, cover_url)")
-    .eq("user_id", profile.id)
-    .order("created_at", { ascending: false });
+  const [logsResult, listsResult] = await Promise.all([
+    supabase
+      .from("logs")
+      .select("created_at, status, rating, games(igdb_id, name, cover_url)")
+      .eq("user_id", profile.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("lists")
+      .select("id, title, description, is_public")
+      .eq("user_id", profile.id)
+      .order("created_at", { ascending: false }),
+  ]);
 
-  if (logsError) throw logsError;
+  if (logsResult.error) throw logsResult.error;
+  if (listsResult.error) throw listsResult.error;
 
-  const logs = (logData ?? []) as ProfileLog[];
+  const logs = (logsResult.data ?? []) as ProfileLog[];
+  const lists = (listsResult.data ?? []) as ProfileList[];
   const filteredLogs =
     selectedStatus === "all"
       ? logs
@@ -172,6 +188,35 @@ async function ProfileDetails({
           <dd>{droppedCount}</dd>
         </div>
       </dl>
+
+      <section className="profile-lists" aria-labelledby="profile-lists-heading">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Collections</p>
+            <h2 id="profile-lists-heading">Lists</h2>
+          </div>
+          <span className="result-count">
+            {lists.length} {lists.length === 1 ? "LIST" : "LISTS"}
+          </span>
+        </div>
+        {lists.length ? (
+          <ul className="list-link-grid">
+            {lists.map((list) => (
+              <li key={list.id}>
+                <Link href={`/lists/${list.id}`} className="list-link-card">
+                  <span className="list-visibility">
+                    {list.is_public ? "Public" : "Private"}
+                  </span>
+                  <h3>{list.title}</h3>
+                  <p>{list.description || "No description."}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="no-reviews">No lists yet.</p>
+        )}
+      </section>
 
       <section className="profile-games" aria-labelledby="profile-games-heading">
         <div className="section-heading">

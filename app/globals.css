@@ -56,6 +56,12 @@ input:focus-visible {
   border-bottom: 1px solid var(--line);
 }
 
+.topbar-brand-actions {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -535,6 +541,69 @@ input:focus-visible {
   padding-top: 32px;
 }
 
+.profile-lists {
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-lists .section-heading {
+  margin-bottom: 16px;
+}
+
+.profile-lists h2,
+.user-lists h2,
+.list-create-card h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 670;
+}
+
+.list-link-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-link-card {
+  display: block;
+  min-height: 132px;
+  padding: 18px;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 70%);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.list-link-card:hover {
+  border-color: #aab6a7;
+  transform: translateY(-2px);
+}
+
+.list-link-card h3 {
+  margin: 12px 0 6px;
+  font-size: 16px;
+}
+
+.list-link-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.list-visibility {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .profile-status-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -922,6 +991,211 @@ input:focus-visible {
   opacity: 0.6;
 }
 
+.lists-shell > .section-heading {
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.lists-title {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 680;
+}
+
+.lists-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 34px;
+}
+
+.list-create-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 70%);
+}
+
+.list-create-card h2 {
+  margin-bottom: 20px;
+}
+
+.user-lists > .section-heading {
+  margin-bottom: 16px;
+}
+
+.list-form {
+  display: grid;
+  gap: 9px;
+}
+
+.list-form label,
+.add-to-list-form label {
+  margin-top: 5px;
+  color: #59635a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.list-form input,
+.list-form textarea,
+.list-form select,
+.add-to-list-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--ink);
+  border: 1px solid #d5dcd2;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.list-form textarea {
+  resize: vertical;
+}
+
+.list-form button,
+.add-to-list-form button {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  color: #fff;
+  border: 0;
+  background: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.list-form button:hover:not(:disabled),
+.add-to-list-form button:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.list-form button:disabled,
+.add-to-list-form button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.list-form .auth-message,
+.delete-log-form .auth-message,
+.add-to-list-form .auth-message,
+.remove-list-item-form .auth-message {
+  margin: 0 0 6px;
+}
+
+.list-detail-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.list-detail-header h1 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 680;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.list-description {
+  max-width: 720px;
+  margin: 16px 0 0;
+  color: #59635a;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.list-owner {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.list-owner a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.list-owner a:hover {
+  color: var(--accent);
+}
+
+.list-owner-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.5fr);
+  align-items: end;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list-delete-form {
+  margin: 0;
+}
+
+.list-game-grid {
+  padding-top: 28px;
+}
+
+.list-game-item {
+  min-width: 0;
+}
+
+.remove-list-item-form {
+  margin-top: 8px;
+}
+
+.remove-list-item-form button {
+  min-height: 34px;
+  padding: 0 10px;
+  color: #8d3022;
+  border: 1px solid #d9a39a;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-list-item-form button:hover:not(:disabled) {
+  background: #fae9e5;
+}
+
+.remove-list-item-form button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.list-empty {
+  padding-top: 28px;
+}
+
+.add-to-list-form {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.add-to-list-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.add-to-list-form button {
+  min-width: 90px;
+  margin: 0;
+}
+
 .login-prompt,
 .no-reviews {
   margin: 0;
@@ -1162,6 +1436,7 @@ input:focus-visible {
   .auth-forms { grid-template-columns: 1fr; }
   .auth-card { padding: 20px; }
   .auth-header-actions { gap: 12px; }
+  .topbar-brand-actions { gap: 12px; }
   .profile-shell { padding: 34px 0 54px; }
   .profile-header { gap: 17px; padding-bottom: 26px; }
   .profile-avatar { width: 76px; font-size: 30px; }
@@ -1170,6 +1445,12 @@ input:focus-visible {
   .profile-stats dd { font-size: 20px; }
   .profile-stats dt { font-size: 11px; }
   .profile-games { padding-top: 26px; }
+  .list-link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lists-layout { grid-template-columns: 1fr; gap: 28px; }
+  .list-create-card { padding: 18px; }
+  .list-detail-header { align-items: start; flex-direction: column; gap: 12px; }
+  .list-owner-controls { grid-template-columns: 1fr; gap: 18px; }
+  .add-to-list-fields { grid-template-columns: minmax(0, 1fr); }
   .log-game-form { grid-template-columns: 1fr; }
   .community-rating-summary { grid-template-columns: 1fr; gap: 20px; }
   .log-game-form label,

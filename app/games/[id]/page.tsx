@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { getIgdbCoverImageUrl } from "@/lib/igdb-image";
 import { queryIgdb } from "@/lib/igdb";
 import { createClient } from "@/lib/supabase/server";
+import AddToListControl from "@/app/lists/add-to-list-control";
 import DeleteGameLogButton from "./delete-game-log-button";
 import GameCommunity, { CommunityLoading } from "./community-section";
 import LogGameForm from "./log-game-form";
@@ -25,6 +26,11 @@ type GameLog = {
   rating: number | string | null;
   review: string | null;
   played_on: string | null;
+};
+
+type UserList = {
+  id: string;
+  title: string;
 };
 
 function GameLoading() {
@@ -69,6 +75,15 @@ async function GameDetails({ params }: { params: Promise<{ id: string }> }) {
   if (ownLogResult.error) throw ownLogResult.error;
 
   const ownLog = ownLogResult.data as GameLog | null;
+  const userListsResult = user
+    ? await supabase
+        .from("lists")
+        .select("id, title")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+    : { data: [], error: null };
+  if (userListsResult.error) throw userListsResult.error;
+  const userLists = (userListsResult.data ?? []) as UserList[];
   const coverImage = getIgdbCoverImageUrl(game.cover?.url);
   const releaseDate = game.first_release_date
     ? new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(
@@ -149,6 +164,13 @@ async function GameDetails({ params }: { params: Promise<{ id: string }> }) {
               initialPlayedOn={ownLog?.played_on ?? ""}
             />
             {ownLog ? <DeleteGameLogButton gameId={id} /> : null}
+            {userLists.length ? (
+              <AddToListControl gameId={id} lists={userLists} />
+            ) : (
+              <p className="login-prompt">
+                You have no lists yet. <Link href="/lists">Create a list</Link>.
+              </p>
+            )}
           </>
         ) : (
           <p className="login-prompt">
