@@ -656,6 +656,76 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.collection-controls {
+  margin: 20px 0;
+}
+
+.collection-search-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.collection-search-form input[type="search"] {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  color: var(--ink);
+  border: 1px solid #d5dcd2;
+  background: rgb(255 255 255 / 84%);
+  font-size: 13px;
+}
+
+.collection-search-form button {
+  min-height: 42px;
+  padding: 0 16px;
+  color: #fff;
+  border: 0;
+  background: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.collection-search-form button:hover {
+  background: var(--accent);
+}
+
+.collection-clear-link {
+  padding: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.collection-clear-link:hover {
+  color: var(--accent);
+}
+
+.collection-sort-controls {
+  margin: 0;
+}
+
+.collection-match-count {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.collection-rating-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.profile-game-search-form {
+  max-width: 520px;
+  margin: 0 0 18px;
+}
+
 .profile-game-rating {
   margin: 5px 0 0;
   color: var(--muted);

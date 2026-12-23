@@ -44,6 +44,7 @@ const PROFILE_STATUSES = [
 const PROFILE_SORTS = [
   { value: "recent", label: "Most recent" },
   { value: "rating", label: "Highest rated" },
+  { value: "rating-asc", label: "Lowest rated" },
   { value: "name", label: "A to Z" },
 ] as const;
 
@@ -51,10 +52,16 @@ function getLoggedGame(log: ProfileLog) {
   return Array.isArray(log.games) ? log.games[0] : log.games;
 }
 
-function getProfileHref(username: string, status: string, sort: string) {
+function getProfileHref(
+  username: string,
+  status: string,
+  sort: string,
+  search: string,
+) {
   const params = new URLSearchParams();
   if (status !== "all") params.set("status", status);
   if (sort !== "recent") params.set("sort", sort);
+  if (search) params.set("q", search);
 
   const query = params.toString();
   return `/u/${encodeURIComponent(username)}${query ? `?${query}` : ""}`;
@@ -76,6 +83,7 @@ async function ProfileDetails({
   searchParams: Promise<{
     status?: string | string[];
     sort?: string | string[];
+    q?: string | string[];
   }>;
 }) {
   await connection();
@@ -83,6 +91,7 @@ async function ProfileDetails({
   const [{ username }, query] = await Promise.all([params, searchParams]);
   const requestedStatus = Array.isArray(query.status) ? "" : query.status;
   const requestedSort = Array.isArray(query.sort) ? "" : query.sort;
+  const search = typeof query.q === "string" ? query.q.trim() : "";
   const selectedStatus =
     PROFILE_STATUSES.find((status) => status.value === requestedStatus)?.value ??
     "all";
@@ -121,13 +130,21 @@ async function ProfileDetails({
     selectedStatus === "all"
       ? logs
       : logs.filter((log) => log.status === selectedStatus);
+  const searchedLogs = filteredLogs.filter((log) => {
+    const game = getLoggedGame(log);
+    return !search || Boolean(game?.name.toLowerCase().includes(search.toLowerCase()));
+  });
   const compareByRecent = (a: ProfileLog, b: ProfileLog) =>
     new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-  const visibleLogs = [...filteredLogs].sort((a, b) => {
-    if (selectedSort === "rating") {
+  const visibleLogs = [...searchedLogs].sort((a, b) => {
+    if (selectedSort === "rating" || selectedSort === "rating-asc") {
       if (a.rating === null) return b.rating === null ? compareByRecent(a, b) : 1;
       if (b.rating === null) return -1;
-      return Number(b.rating) - Number(a.rating) || compareByRecent(a, b);
+      const ratingDifference = Number(a.rating) - Number(b.rating);
+      return (
+        (selectedSort === "rating" ? -ratingDifference : ratingDifference) ||
+        compareByRecent(a, b)
+      );
     }
 
     if (selectedSort === "name") {
@@ -232,7 +249,7 @@ async function ProfileDetails({
             return (
               <Link
                 key={status.value}
-                href={getProfileHref(profile.username, status.value, selectedSort)}
+                href={getProfileHref(profile.username, status.value, selectedSort, search)}
                 aria-current={selectedStatus === status.value ? "page" : undefined}
               >
                 {status.label}
@@ -240,13 +257,37 @@ async function ProfileDetails({
             );
           })}
         </nav>
+        <form method="get" className="collection-search-form profile-game-search-form" role="search">
+          <input
+            type="search"
+            name="q"
+            aria-label="Search games in this profile"
+            placeholder="Search game logs..."
+            defaultValue={search}
+          />
+          {selectedStatus !== "all" ? (
+            <input type="hidden" name="status" value={selectedStatus} />
+          ) : null}
+          {selectedSort !== "recent" ? (
+            <input type="hidden" name="sort" value={selectedSort} />
+          ) : null}
+          <button type="submit">Search</button>
+          {search ? (
+            <Link
+              className="collection-clear-link"
+              href={getProfileHref(profile.username, selectedStatus, selectedSort, "")}
+            >
+              Clear
+            </Link>
+          ) : null}
+        </form>
         <div className="profile-sort-controls">
           <span className="profile-sort-label">Sort by</span>
           <nav className="profile-sort-options" aria-label="Sort games">
             {PROFILE_SORTS.map((sort) => (
               <Link
                 key={sort.value}
-                href={getProfileHref(profile.username, selectedStatus, sort.value)}
+                href={getProfileHref(profile.username, selectedStatus, sort.value, search)}
                 aria-current={selectedSort === sort.value ? "page" : undefined}
               >
                 {sort.label}
@@ -299,9 +340,11 @@ async function ProfileDetails({
           </div>
         ) : (
           <p className="no-reviews">
-            {selectedStatus === "all"
-              ? "No games logged yet."
-              : `No ${selectedStatus} games yet.`}
+            {search
+              ? `No games match “${search}”.`
+              : selectedStatus === "all"
+                ? "No games logged yet."
+                : `No ${selectedStatus} games yet.`}
           </p>
         )}
       </section>
@@ -317,6 +360,7 @@ export default function ProfilePage({
   searchParams: Promise<{
     status?: string | string[];
     sort?: string | string[];
+    q?: string | string[];
   }>;
 }) {
   return (

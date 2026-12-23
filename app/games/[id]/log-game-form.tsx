@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { saveGameLog } from "./actions";
 
 const STATUSES = [
@@ -28,8 +29,13 @@ export default function LogGameForm({
   initialReview = "",
   initialPlayedOn = "",
 }: LogGameFormProps) {
+  const router = useRouter();
   const action = saveGameLog.bind(null, gameId);
   const [state, formAction, pending] = useActionState(action, {});
+
+  useEffect(() => {
+    if (state.success) router.refresh();
+  }, [router, state]);
 
   return (
     <form action={formAction} className="log-game-form">
@@ -51,7 +57,7 @@ export default function LogGameForm({
       </select>
 
       <label htmlFor="log-rating">Rating</label>
-      <select id="log-rating" name="rating" defaultValue={initialRating}>
+      <select id="log-rating" name="rating" key={initialRating} defaultValue={initialRating}>
         <option value="">No rating</option>
         {RATINGS.map((rating) => (
           <option key={rating} value={rating.toFixed(1)}>
